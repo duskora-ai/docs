@@ -6,11 +6,12 @@ Links in the Duskora app point here, so this repo must stay public and must neve
 
 ## Layout
 
+- Every page has the same three-column layout: the top bar, the sidebar menu on the left (`<aside class="docs-sidebar">`), the page in the middle (`<main id="content">`) and "On this page" on the right, which `docs.js` builds from the page's `h2` headings (hidden on pages with fewer than two, and on screens under 1100px). On phones the sidebar is a drawer opened by the Menu button.
 - `index.html`: the docs home, listing every guide.
 - `<section>/<guide>/index.html`: one guide per folder so URLs stay clean (for example `aws/iam-policy/`).
 - `styles.css`, `fonts/`, `logo.svg` and the favicons are copied from the website repo. The docs-only rules are at the bottom of `styles.css`.
 
-To add a guide, copy `aws/iam-policy/index.html`, update its title, description, canonical and `og:*` tags, link it from `index.html`, add it to `sitemap.xml` and to `PAGES` in `e2e/site.spec.ts`.
+To add a guide, copy `aws/iam-policy/index.html`, update its title, description, canonical and `og:*` tags, add it to the sidebar menu on every page (move `aria-current="page"` to its own entry on the new page), link it from `index.html`, add it to `sitemap.xml` and to `PAGES` in `e2e/site.spec.ts`.
 
 ## AWS IAM policy
 

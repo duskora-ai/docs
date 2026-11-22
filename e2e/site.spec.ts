@@ -11,6 +11,7 @@ const types: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.json': 'application/json',
+  '.js': 'text/javascript',
   '.woff2': 'font/woff2',
 };
 let server: http.Server;
@@ -40,6 +41,8 @@ test('the policy on the page is aws/iam-policy.json, word for word', async ({ pa
   const shown = JSON.parse((await page.locator('#policy-json').textContent()) ?? '');
   const file = JSON.parse(fs.readFileSync(path.join(root, 'aws/iam-policy.json'), 'utf8'));
   expect(shown).toEqual(file);
+  // Shown exactly as the file is formatted, so a copy-paste matches the download.
+  expect((await page.locator('#policy-json').textContent()) ?? '').toBe(fs.readFileSync(path.join(root, 'aws/iam-policy.json'), 'utf8').trimEnd());
   // Every action in the policy has a row in the table that explains it.
   const actions: string[] = file.Statement.flatMap((s: { Action: string[] }) => s.Action);
   for (const action of actions) {
@@ -92,4 +95,40 @@ test('pages fit a phone screen without sideways scrolling', async ({ page }) => 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, p).toBeLessThanOrEqual(0);
   }
+});
+
+test('every page has the same sidebar menu, with its own entry marked current', async ({ page }) => {
+  let first: string[] | undefined;
+  for (const p of PAGES) {
+    await page.goto(`${base}${p}`);
+    const nav = page.getByRole('navigation', { name: 'Docs' });
+    const hrefs = await nav.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+    first ??= hrefs;
+    expect(hrefs, p).toEqual(first);
+    await expect(nav.locator('a[aria-current="page"]')).toHaveAttribute('href', p);
+  }
+  // Every page is in the menu.
+  expect([...(first ?? [])].sort()).toEqual([...PAGES].sort());
+});
+
+test('"On this page" lists the h2 headings and links to them', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.goto(`${base}/aws/iam-policy/`);
+  const toc = page.getByRole('complementary', { name: 'On this page' });
+  await expect(toc).toBeVisible();
+  const headings = await page.locator('#content h2').allTextContents();
+  await expect(toc.locator('a')).toHaveText(headings);
+  await toc.getByRole('link', { name: 'Attaching the policy' }).click();
+  await expect(page).toHaveURL(/#attach$/);
+});
+
+test('on a phone the menu is a drawer behind the Menu button', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(`${base}/`);
+  const link = page.getByRole('navigation', { name: 'Docs' }).getByRole('link', { name: 'AWS IAM policy' });
+  await expect(link).not.toBeInViewport();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await expect(link).toBeInViewport();
+  await link.click();
+  await expect(page).toHaveURL(/\/aws\/iam-policy\/$/);
 });
