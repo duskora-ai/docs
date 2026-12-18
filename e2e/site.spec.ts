@@ -34,7 +34,7 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => server.close());
 
-const PAGES = ['/', '/aws/iam-policy/'];
+const PAGES = ['/', '/aws/iam-policy/', '/gitlab/connect/'];
 
 test('the policy on the page is aws/iam-policy.json, word for word', async ({ page }) => {
   await page.goto(`${base}/aws/iam-policy/`);
@@ -62,6 +62,13 @@ test('the docs home links to the AWS policy page', async ({ page }) => {
   await page.getByRole('link', { name: /IAM policy for the AWS integration/ }).click();
   await expect(page).toHaveURL(/\/aws\/iam-policy\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('IAM policy for the AWS integration');
+});
+
+test('the docs home links to the GitLab guide', async ({ page }) => {
+  await page.goto(`${base}/`);
+  await page.getByRole('link', { name: /Connecting GitLab/ }).click();
+  await expect(page).toHaveURL(/\/gitlab\/connect\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Connecting GitLab');
 });
 
 test('pages never link to the private product repo', async ({ page }) => {
