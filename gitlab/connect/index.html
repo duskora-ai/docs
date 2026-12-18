@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Connecting GitLab · Duskora.ai Docs</title>
+    <meta name="description" content="Connect a GitLab account to Duskora, link its projects, and see what the agents do on GitLab: merge requests, pipelines, deployments, webhooks and submodules." />
+    <link rel="canonical" href="https://docs.duskora.ai/gitlab/connect/" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="Connecting GitLab · Duskora.ai Docs" />
+    <meta property="og:description" content="Connect a GitLab account to Duskora, link its projects, and see what the agents do on GitLab: merge requests, pipelines, deployments, webhooks and submodules." />
+    <meta property="og:url" content="https://docs.duskora.ai/gitlab/connect/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Duskora.ai Docs" />
+    <meta property="og:image" content="https://duskora.ai/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://duskora.ai/og-image.png" />
+    <link rel="preload" href="/fonts/inter-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="docs-top">
+      <div class="docs-top-inner">
+        <button class="menu-btn" type="button" aria-controls="docs-nav" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="visually-hidden">Menu</span>
+        </button>
+        <a class="brand" href="/" aria-label="Duskora.ai docs home">
+          <img src="/logo.svg" width="44" height="30" alt="" />
+          <span class="wordmark">Duskora<span>.ai</span><span class="docs-tag">Docs</span></span>
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          <a class="hide-sm" href="https://duskora.ai/">Website</a>
+          <a class="btn btn-ghost" href="https://factory.duskora.ai">Sign in</a>
+        </nav>
+      </div>
+    </header>
+    <div class="docs-shell">
+      <aside class="docs-sidebar" id="docs-nav">
+        <nav aria-label="Docs">
+          <div class="nav-group">
+            <p class="nav-group-title">Getting started</p>
+            <ul>
+              <li><a href="/">Overview</a></li>
+            </ul>
+          </div>
+          <div class="nav-group">
+            <p class="nav-group-title">Connections</p>
+            <ul>
+              <li><a href="/aws/iam-policy/">AWS IAM policy</a></li>
+              <li><a href="/gitlab/connect/" aria-current="page">GitLab</a></li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+      <div class="docs-main">
+        <main class="doc" id="content">
+          <p class="crumbs"><a href="/">Docs</a> / Connections</p>
+          <h1>Connecting GitLab</h1>
+          <p class="updated">Last updated: 18 December 2026</p>
+
+          <p>Duskora's agents can work in GitLab projects the way they work in GitHub repositories: Build opens a merge request, Review and QA comment on it, and Deploy merges it once its pipeline passes. You connect a GitLab account to your organization, then choose which of its projects each Duskora project uses.</p>
+
+          <h2 id="before">Before you start</h2>
+          <ul>
+            <li><strong>GitLab is in beta.</strong> It's on the Development track: the GitLab card shows once your organization is on the track, Duskora has turned GitLab on for it, and your own <strong>Development</strong> toggle (bottom of the sidebar) is on. Email <a href="mailto:hello@duskora.ai">hello@duskora.ai</a> to join.</li>
+            <li>Duskora connects to <strong>gitlab.com</strong>. For a self-managed GitLab instance, email us.</li>
+            <li>Each linked GitLab project counts toward your plan's repository limit, like a GitHub repository.</li>
+            <li>New gitlab.com accounts must <strong>verify their identity</strong> (phone or card) before pipelines run. Until then every pipeline fails straight away with no jobs, and Deploy treats that as a CI failure.</li>
+          </ul>
+
+          <h2 id="connect">Connecting an account</h2>
+          <ol>
+            <li>Open <strong>Organization settings → Connections → GitLab</strong> and choose <strong>Connect GitLab</strong> (an owner or admin can do this).</li>
+            <li>Approve the <strong>Duskora</strong> application on GitLab. It asks for the <code>api</code>, <code>read_repository</code> and <code>write_repository</code> scopes.</li>
+            <li>You're back in Settings, with the GitLab account listed as active.</li>
+          </ol>
+          <p><strong>Duskora acts on GitLab as the account you connect.</strong> Merge requests, comments, pushes and merges show as that user; the commits themselves are authored "Duskora &lt;agents@duskora.ai&gt;". If you don't want that to look like a person, connect a dedicated GitLab user (for example <code>duskora-bot</code>) that you add to your group.</p>
+          <p>The account needs:</p>
+          <ul>
+            <li><strong>Developer</strong> or higher, to push branches and open merge requests.</li>
+            <li>The role your protected-branch rules need to merge into the default branch (<strong>Maintainer</strong> unless you've changed them), so Deploy can merge.</li>
+            <li><strong>Maintainer</strong>, for Duskora to add the project's webhook (see <a href="#webhooks">Webhooks</a>).</li>
+          </ul>
+          <p>GitLab access tokens expire every two hours; Duskora renews them on its own. If GitLab stops accepting them (for example, the user revoked Duskora's access), the account shows <strong>access lapsed</strong>: connect it again to restore it. Connecting the same GitLab account again updates the existing connection rather than adding a second one.</p>
+
+          <h2 id="projects">Adding GitLab projects</h2>
+          <ol>
+            <li>Open the Duskora project's <strong>Settings → Integrations → GitLab</strong>.</li>
+            <li>Pick a project under <strong>Add a GitLab project</strong> and choose <strong>Add</strong>.</li>
+          </ol>
+          <p>The list shows the unarchived projects the connected account is a member of. Empty projects (no commits yet) aren't listed, because there's nothing to branch from. Each linked project has its own settings, described in GitLab's terms; the defaults suit most projects.</p>
+          <p><strong>Disconnect</strong> next to a linked project removes it from the Duskora project, along with its settings there. Nothing changes on GitLab, and the GitLab account stays connected.</p>
+
+          <h2 id="agents">What the agents do</h2>
+          <ul>
+            <li><strong>Build</strong> pushes a <code>df/&lt;ticket&gt;-&lt;slug&gt;</code> branch and opens a merge request. It reads the project's CI scripts and tries to pass them before pushing.</li>
+            <li><strong>Review</strong> posts its summary and inline comments as merge request notes and diff discussions.</li>
+            <li><strong>QA</strong> tests the change and links its evidence in a note. In a project without a test suite, it proves each acceptance criterion with a small script that Duskora re-runs.</li>
+            <li><strong>Approval:</strong> you approve the change at the Approval stage, as for a GitHub repository.</li>
+            <li><strong>Deploy</strong> rebases the branch onto the default branch, waits for the merge request's pipelines on the rebased commit, squash-merges it, then watches your deploy (see <a href="#deploy">Deploy settings</a>). If a pipeline fails, the ticket goes back to Build with the failure. With no pipeline after two minutes, Deploy assumes the project has no CI and merges.</li>
+            <li><strong>Chat</strong> on a project with a GitLab project answers from a checkout of it, and can read a ticket's merge request and its failed pipeline jobs.</li>
+          </ul>
+          <p>The board and ticket pages say merge request, MR and <code>!12</code> for tickets on GitLab projects.</p>
+
+          <h2 id="deploy">Deploy settings</h2>
+          <p><strong>How this repo deploys</strong> tells Deploy what to watch after it merges:</p>
+          <ul>
+            <li><strong>GitLab deployments to production</strong> (the default): deployments of the merge commit, which come from CI jobs that set an <code>environment</code>. Production means the environment's <strong>tier</strong>: GitLab sets it from the environment's name (production, prod, live and so on), or set <code>deployment_tier: production</code> in <code>.gitlab-ci.yml</code>. If no environment is in the production tier, every environment counts.</li>
+            <li><strong>GitLab deployments to one environment:</strong> only the environment you name.</li>
+            <li><strong>GitLab pipelines:</strong> the merge commit's pipelines, matched by the <code>workflow:name</code> in <code>.gitlab-ci.yml</code>. Leave the names empty to wait for every pipeline on the merge commit. Use this when your deploy job has no <code>environment</code>.</li>
+            <li><strong>Nothing:</strong> merging is shipping.</li>
+          </ul>
+          <p>With no deployment for the merge commit after three minutes, the ticket finishes and Duskora says it isn't confirming the deploy. So a project with no CI and no deployments spends about five minutes in Deploy.</p>
+          <p>If a deploy fails, the ticket waits for you to choose <strong>Retry deploy</strong> or <strong>Roll back</strong>. Retry re-runs the failed pipelines; if there's nothing to re-run, redeploy from your hosting platform and Duskora watches for it. Roll back opens a revert merge request for you to merge. Nothing is reverted automatically.</p>
+          <p>The other settings mean the same as on GitHub: Docker for runs, infrastructure files (Approval warns when a merge request changes them), the lockfiles Deploy regenerates on a conflict, and which files count as UI for QA's screenshots.</p>
+
+          <h2 id="webhooks">Webhooks</h2>
+          <p>When you add a GitLab project, Duskora adds a webhook to it for push, merge request, pipeline and deployment events, with a secret token only Duskora knows. When no Duskora project uses the GitLab project any more, Duskora removes the webhook.</p>
+          <p>Today the webhook lets Duskora prebuild a project's runner image (from its <code>.devcontainer</code>) after each push to the default branch, so the next run doesn't wait for the build. Everything else works without it.</p>
+          <p>Adding a webhook needs the <strong>Maintainer</strong> role. Without it, the project is still added, and Settings says it has no Duskora webhook. Give the connected account Maintainer on the project, then connect the GitLab account again (<strong>Connect GitLab</strong> in Organization settings): Duskora adds any webhook its projects are missing.</p>
+
+          <h2 id="submodules">Submodules</h2>
+          <p>If a project has submodules, Duskora checks them out (recursively) before an agent starts. Each submodule must point at a GitLab project that's also added to the same Duskora project through the same GitLab account. Absolute, relative and SSH URLs all work, and so do projects in subgroups. A submodule anywhere else stops the run with a message naming it: add that project too, then retry. Agents don't commit changes inside a submodule.</p>
+
+          <h2 id="disconnect">Disconnecting</h2>
+          <p>An owner or admin can choose <strong>Disconnect</strong> next to the account in <strong>Organization settings → Connections → GitLab</strong>. Duskora then:</p>
+          <ul>
+            <li>removes the webhooks it added to the account's projects,</li>
+            <li>revokes its access in GitLab, and</li>
+            <li>forgets the account's tokens.</li>
+          </ul>
+          <p>The linked projects stay in their Duskora projects, with their settings. Agents stop working on them until you connect the same GitLab account again, which brings them back and puts their webhooks back.</p>
+        </main>
+        <footer class="docs-foot">
+          <span>© <span id="year">2026</span> Duskora.ai</span>
+          <nav class="foot-links" aria-label="Links">
+            <a href="https://duskora.ai/">duskora.ai</a>
+            <a href="https://duskora.ai/terms/">Terms</a>
+            <a href="https://duskora.ai/privacy/">Privacy</a>
+            <a href="mailto:hello@duskora.ai">hello@duskora.ai</a>
+          </nav>
+        </footer>
+      </div>
+      <aside class="docs-toc" aria-label="On this page">
+        <p class="toc-title">On this page</p>
+        <ul id="toc-list"></ul>
+      </aside>
+    </div>
+    <div class="nav-scrim" hidden></div>
+    <script src="/docs.js" defer></script>
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  </body>
+</html>
